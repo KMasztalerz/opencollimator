@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencollimator"
+dynamic = ["version"]
+description = "Real-time video telescope collimation: live star analysis, live stacking and mount-assisted recentring"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+authors = [{ name = "OpenCollimator contributors" }]
+keywords = ["astronomy", "telescope", "collimation", "ascom", "alpaca", "zwo", "onstep", "astrophotography"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Topic :: Scientific/Engineering :: Astronomy",
+  "Intended Audience :: Science/Research",
+  "Environment :: X11 Applications :: Qt",
+]
+dependencies = [
+  "numpy>=1.24",
+  "opencv-python-headless>=4.8",
+  "PySide6>=6.5",
+  "requests>=2.28",
+  # small pure-Python helpers, always installed so no driver needs a command later
+  "zwoasi>=0.2",
+  "pyserial>=3.5",
+  "pywin32>=306; sys_platform == 'win32'",
+  # libusb (LGPL-2.1) for ZWO cameras on macOS: ZWO's library loads it from its own folder
+  "libusb>=1.0.27; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+# kept so older install commands still work; everything is in the main dependencies now
+zwo = []
+serial = []
+ascom = []
+all = []
+dev = ["pytest>=7", "pytest-timeout", "ruff", "scipy>=1.10", "pyinstaller>=6"]
+
+[project.scripts]
+opencollimator = "opencollimator.app:main"
+
+[project.gui-scripts]
+opencollimator-gui = "opencollimator.app:main"
+
+[project.urls]
+Homepage = "https://github.com/KMasztalerz/opencollimator"
+Issues = "https://github.com/KMasztalerz/opencollimator/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "opencollimator.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+opencollimator = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["B008", "B023", "B027", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/opencollimator/ui/theme.py" = ["E501"]
